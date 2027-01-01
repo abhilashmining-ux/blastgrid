@@ -225,4 +225,626 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-    input
+    input, select {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--amber); }
+    .btn-primary {
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-amber {
+      width: 100%;
+      background: var(--amber);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    th, td {
+      padding: 7px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--amber); font-weight: 700; background: #0f172a; }
+    tr.zero-row td { color: var(--green); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .b-dth { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .b-tld { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+    .b-zero { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <div>BlastSim Pro <span style="color:var(--muted);font-weight:500;font-size:0.78rem;">CP Mines</span></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-sm" id="btnModeZero" title="Tap a hole to set as 0-hole">Set 0 Hole</button>
+      <button class="btn-sm" id="btnModeAdd" title="Tap canvas to add hole">+ Hole</button>
+      <button class="btn-sm active" id="btnSound" title="Toggle blast audio">🔊</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="sim">Simulator</button>
+    <button class="tab" data-tab="design">Design & Stock</button>
+    <button class="tab" data-tab="table">Delay Table</button>
+  </nav>
+
+  <!-- VIEW 1: Simulator -->
+  <section id="view-sim" class="view active">
+    <div class="sim-bar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="pill">Holes: <b id="statHoles">0</b></span>
+        <span class="pill">0-Hole: <b id="statZero">R1-H1</b></span>
+        <span class="pill">Time: <b id="statTime">0 ms</b></span>
+      </div>
+      <div class="zoom-ctrl">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <span id="zoomVal" style="min-width:34px;text-align:center;font-weight:700;">100%</span>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="stock-strip">
+      <div class="stock-chip"><span class="dot" style="background:var(--amber)"></span>H-H (DTH): <span id="chipHH">25 ms</span></div>
+      <div class="stock-chip"><span class="dot" style="background:var(--purple)"></span>R-R (TLD): <span id="chipRR">42 ms</span></div>
+      <div class="stock-chip"><span class="dot" style="background:var(--cyan)"></span>Bottom: <span id="chipBot">400 ms</span></div>
+      <div class="stock-chip"><span class="dot" style="background:var(--green)"></span>Stock Left: <span id="chipStock">—</span></div>
+    </div>
+
+    <div class="canvas-area" id="canvasWrap">
+      <canvas id="simCanvas"></canvas>
+      <button class="reset-fab" id="btnReset">↺ Reset</button>
+      <button class="play-fab" id="btnFire">▶ FIRE</button>
+      <div class="canvas-hint" id="canvasHint">Tap a hole to view delay · Drag to pan</div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: Design & Stock -->
+  <section id="view-design" class="view">
+    <div class="scroll-body">
+      <div class="card">
+        <h3>Pattern Geometry (CP Mines)</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Rows (Burden lines)</label>
+            <input type="number" id="inRows" value="3" min="1" max="15">
+          </div>
+          <div>
+            <label>Holes per Row</label>
+            <input type="number" id="inCols" value="6" min="1" max="25">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Spacing (m)</label>
+            <input type="number" id="inSpacing" value="4.0" step="0.5" min="1">
+          </div>
+          <div>
+            <label>Burden (m)</label>
+            <input type="number" id="inBurden" value="3.5" step="0.5" min="1">
+          </div>
+          <div>
+            <label>Depth (m)</label>
+            <input type="number" id="inDepth" value="8.0" step="0.5" min="1">
+          </div>
+        </div>
+        <button class="btn-primary" id="btnGenerate">Generate Pattern Grid</button>
+      </div>
+
+      <div class="card">
+        <h3>Delay Timing & Magazine Stock</h3>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div>
+            <label>H-H Delay (ms)</label>
+            <select id="inHH">
+              <option value="17">17 ms</option>
+              <option value="25" selected>25 ms (DTH)</option>
+              <option value="42">42 ms</option>
+            </select>
+          </div>
+          <div>
+            <label>R-R Delay (ms)</label>
+            <select id="inRR">
+              <option value="17">17 ms (TLD)</option>
+              <option value="25">25 ms</option>
+              <option value="42" selected>42 ms (TLD)</option>
+              <option value="67">67 ms</option>
+            </select>
+          </div>
+          <div>
+            <label>Bottom DTH (ms)</label>
+            <select id="inBot">
+              <option value="400" selected>400 ms</option>
+              <option value="425">425 ms</option>
+              <option value="450">450 ms</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>DTH Nonel Stock (nos)</label>
+            <input type="number" id="inStockDTH" value="100" min="0">
+          </div>
+          <div>
+            <label>TLD Surface Stock (nos)</label>
+            <input type="number" id="inStockTLD" value="50" min="0">
+          </div>
+        </div>
+        <button class="btn-amber" id="btnApplyDelays">Apply Delays & Reroute</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: Delay Table -->
+  <section id="view-table" class="view">
+    <div class="scroll-body">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">Firing Sequence Table</h3>
+          <button class="btn-sm" id="btnExportCSV">Export CSV</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Hole</th>
+                <th>Surface (ms)</th>
+                <th>Bottom (ms)</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody id="delayTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // --- State ---
+    const state = {
+      holes: [], // { id, r, c, x, y, surfaceMs, bottomMs, fired }
+      zeroId: null,
+      hhDelay: 25,
+      rrDelay: 42,
+      botDelay: 400,
+      stockDTH: 100,
+      stockTLD: 50,
+      mode: 'view', // 'view' | 'zero' | 'add'
+      sound: true,
+      scale: 1,
+      panX: 0,
+      panY: 0,
+      playing: false,
+      simTime: 0,
+      rafId: null,
+      lastFrame: 0
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrap = document.getElementById('canvasWrap');
+
+    // --- Audio (Web Audio API) ---
+    let audioCtx = null;
+    function playBlastSound() {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const dur = 0.14;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.04));
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 320;
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.35;
+        src.connect(filter).connect(gain).connect(audioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    // --- Pattern Generation ---
+    function generateGrid() {
+      const rows = Math.max(1, parseInt(document.getElementById('inRows').value, 10) || 3);
+      const cols = Math.max(1, parseInt(document.getElementById('inCols').value, 10) || 6);
+      const spacing = Math.max(1, parseFloat(document.getElementById('inSpacing').value) || 4);
+      const burden = Math.max(1, parseFloat(document.getElementById('inBurden').value) || 3.5);
+
+      const pxPerM = 18;
+      const dx = spacing * pxPerM;
+      const dy = burden * pxPerM;
+      const startX = -((cols - 1) * dx) / 2;
+      const startY = -((rows - 1) * dy) / 2;
+
+      state.holes = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          state.holes.push({
+            id: `R${r + 1}-H${c + 1}`,
+            r, c,
+            x: startX + c * dx,
+            y: startY + r * dy,
+            surfaceMs: 0,
+            bottomMs: state.botDelay,
+            fired: false
+          });
+        }
+      }
+      state.zeroId = state.holes[0]?.id || null;
+      state.panX = 0;
+      state.panY = 0;
+      state.scale = 1;
+      recalcDelays();
+    }
+
+    function recalcDelays() {
+      state.hhDelay = parseInt(document.getElementById('inHH').value, 10) || 25;
+      state.rrDelay = parseInt(document.getElementById('inRR').value, 10) || 42;
+      state.botDelay = parseInt(document.getElementById('inBot').value, 10) || 400;
+      state.stockDTH = parseInt(document.getElementById('inStockDTH').value, 10) || 0;
+      state.stockTLD = parseInt(document.getElementById('inStockTLD').value, 10) || 0;
+
+      const zero = state.holes.find(h => h.id === state.zeroId) || state.holes[0];
+      if (!zero) return;
+      state.zeroId = zero.id;
+
+      state.holes.forEach(h => {
+        const dc = Math.abs(h.c - zero.c);
+        const dr = Math.abs(h.r - zero.r);
+        h.surfaceMs = dc * state.hhDelay + dr * state.rrDelay;
+        h.bottomMs = h.surfaceMs + state.botDelay;
+        h.fired = false;
+      });
+
+      updateUI();
+      draw();
+    }
+
+    function updateUI() {
+      document.getElementById('statHoles').textContent = state.holes.length;
+      document.getElementById('statZero').textContent = state.zeroId || '—';
+      document.getElementById('statTime').textContent = `${Math.round(state.simTime)} ms`;
+      document.getElementById('zoomVal').textContent = `${Math.round(state.scale * 100)}%`;
+
+      document.getElementById('chipHH').textContent = `${state.hhDelay} ms`;
+      document.getElementById('chipRR').textContent = `${state.rrDelay} ms`;
+      document.getElementById('chipBot').textContent = `${state.botDelay} ms`;
+      const dthLeft = state.stockDTH - state.holes.length;
+      const tldRows = new Set(state.holes.map(h => h.r)).size;
+      const tldLeft = state.stockTLD - Math.max(0, tldRows - 1);
+      document.getElementById('chipStock').textContent = `DTH ${dthLeft} · TLD ${tldLeft}`;
+
+      // Delay Table
+      const sorted = [...state.holes].sort((a, b) => a.surfaceMs - b.surfaceMs || a.r - b.r || a.c - b.c);
+      const tbody = document.getElementById('delayTableBody');
+      tbody.innerHTML = sorted.map((h, i) => {
+        const isZero = h.id === state.zeroId;
+        return `<tr class="${isZero ? 'zero-row' : ''}">
+          <td>${i + 1}</td>
+          <td>${h.id}</td>
+          <td>${h.surfaceMs} ms</td>
+          <td>${h.bottomMs} ms</td>
+          <td>${isZero ? '<span class="badge b-zero">0-HOLE</span>' : '<span class="badge b-dth">DTH</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // --- Canvas Rendering ---
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function worldToScreen(wx, wy) {
+      const rect = canvasWrap.getBoundingClientRect();
+      return {
+        x: rect.width / 2 + state.panX + wx * state.scale,
+        y: rect.height / 2 + state.panY + wy * state.scale
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const rect = canvasWrap.getBoundingClientRect();
+      return {
+        x: (sx - rect.width / 2 - state.panX) / state.scale,
+        y: (sy - rect.height / 2 - state.panY) / state.scale
+      };
+    }
+
+    function draw() {
+      const rect = canvasWrap.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // Draw connections (Row-to-Row TLD & Hole-to-Hole DTH)
+      const byRow = {};
+      state.holes.forEach(h => {
+        if (!byRow[h.r]) byRow[h.r] = [];
+        byRow[h.r].push(h);
+      });
+      const rowKeys = Object.keys(byRow).map(Number).sort((a, b) => a - b);
+
+      // Hole-to-Hole amber lines
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      rowKeys.forEach(rk => {
+        const list = byRow[rk].sort((a, b) => a.c - b.c);
+        for (let i = 0; i < list.length - 1; i++) {
+          const p1 = worldToScreen(list[i].x, list[i].y);
+          const p2 = worldToScreen(list[i + 1].x, list[i + 1].y);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      });
+
+      // Row-to-Row purple lines at 0-hole column
+      const zero = state.holes.find(h => h.id === state.zeroId);
+      if (zero) {
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.7)';
+        ctx.setLineDash([5, 4]);
+        for (let i = 0; i < rowKeys.length - 1; i++) {
+          const r1 = byRow[rowKeys[i]].find(h => h.c === zero.c) || byRow[rowKeys[i]][0];
+          const r2 = byRow[rowKeys[i + 1]].find(h => h.c === zero.c) || byRow[rowKeys[i + 1]][0];
+          if (r1 && r2) {
+            const p1 = worldToScreen(r1.x, r1.y);
+            const p2 = worldToScreen(r2.x, r2.y);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+        ctx.setLineDash([]);
+      }
+
+      // Draw Holes
+      state.holes.forEach(h => {
+        const p = worldToScreen(h.x, h.y);
+        const isZero = h.id === state.zeroId;
+        const radius = (isZero ? 14 : 11) * Math.min(1.4, Math.max(0.75, state.scale));
+
+        if (h.fired) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius * 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = h.fired ? '#ef4444' : (isZero ? '#22c55e' : '#1e293b');
+        ctx.fill();
+        ctx.lineWidth = isZero ? 3 : 2;
+        ctx.strokeStyle = h.fired ? '#fca5a5' : (isZero ? '#86efac' : '#f59e0b');
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `bold ${Math.max(9, Math.round(10 * state.scale))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(h.surfaceMs, p.x, p.y);
+      });
+    }
+
+    // --- Simulation Playback ---
+    function stopSim() {
+      state.playing = false;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      document.getElementById('btnFire').textContent = '▶ FIRE';
+    }
+
+    function resetSim() {
+      stopSim();
+      state.simTime = 0;
+      state.holes.forEach(h => h.fired = false);
+      updateUI();
+      draw();
+    }
+
+    function stepSim(ts) {
+      if (!state.playing) return;
+      if (!state.lastFrame) state.lastFrame = ts;
+      const dt = ts - state.lastFrame;
+      state.lastFrame = ts;
+      state.simTime += dt * 0.25; // Slow-mo for visibility
+
+      let anyNew = false;
+      state.holes.forEach(h => {
+        if (!h.fired && state.simTime >= h.surfaceMs) {
+          h.fired = true;
+          anyNew = true;
+        }
+      });
+      if (anyNew) playBlastSound();
+
+      document.getElementById('statTime').textContent = `${Math.round(state.simTime)} ms`;
+      draw();
+
+      const allFired = state.holes.every(h => h.fired);
+      if (allFired && state.simTime > Math.max(...state.holes.map(h => h.surfaceMs)) + 150) {
+        stopSim();
+        return;
+      }
+      state.rafId = requestAnimationFrame(stepSim);
+    }
+
+    document.getElementById('btnFire').addEventListener('click', () => {
+      if (state.playing) {
+        stopSim();
+        return;
+      }
+      if (state.holes.every(h => h.fired)) resetSim();
+      state.playing = true;
+      state.lastFrame = 0;
+      document.getElementById('btnFire').textContent = '⏸ PAUSE';
+      state.rafId = requestAnimationFrame(stepSim);
+    });
+
+    document.getElementById('btnReset').addEventListener('click', resetSim);
+
+    // --- Pointer Pan & Tap ---
+    let dragging = false, moved = false, startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      origPanX = state.panX;
+      origPanY = state.panY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      state.panX = origPanX + dx;
+      state.panY = origPanY + dy;
+      draw();
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const w = screenToWorld(sx, sy);
+
+        const hit = state.holes.find(h => Math.hypot(h.x - w.x, h.y - w.y) <= 18 / state.scale);
+        if (state.mode === 'zero' && hit) {
+          state.zeroId = hit.id;
+          recalcDelays();
+          document.getElementById('canvasHint').textContent = `0-Hole set to ${hit.id}`;
+        } else if (state.mode === 'add' && !hit) {
+          const newId = `M-${state.holes.length + 1}`;
+          state.holes.push({
+            id: newId, r: 0, c: state.holes.length,
+            x: w.x, y: w.y,
+            surfaceMs: 0, bottomMs: state.botDelay, fired: false
+          });
+          recalcDelays();
+          document.getElementById('canvasHint').textContent = `Added hole ${newId}`;
+        } else if (hit) {
+          document.getElementById('canvasHint').textContent = `${hit.id} · Surface: ${hit.surfaceMs} ms · Bottom: ${hit.bottomMs} ms`;
+        }
+      }
+    });
+
+    // --- Top Buttons & Tabs ---
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      state.scale = Math.min(2.5, state.scale + 0.15);
+      updateUI(); draw();
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      state.scale = Math.max(0.45, state.scale - 0.15);
+      updateUI(); draw();
+    });
+    document.getElementById('btnSound').addEventListener('click', e => {
+      state.sound = !state.sound;
+      e.target.classList.toggle('active', state.sound);
+      e.target.textContent = state.sound ? '🔊' : '🔇';
+    });
+    document.getElementById('btnModeZero').addEventListener('click', e => {
+      state.mode = state.mode === 'zero' ? 'view' : 'zero';
+      e.target.classList.toggle('active', state.mode === 'zero');
+      document.getElementById('btnModeAdd').classList.remove('active');
+      document.getElementById('canvasHint').textContent = state.mode === 'zero'
+        ? 'Tap any hole to set as 0-Hole' : 'Tap a hole to view delay · Drag to pan';
+    });
+    document.getElementById('btnModeAdd').addEventListener('click', e => {
+      state.mode = state.mode === 'add' ? 'view' : 'add';
+      e.target.classList.toggle('active', state.mode === 'add');
+      document.getElementById('btnModeZero').classList.remove('active');
+      document.getElementById('canvasHint').textContent = state.mode === 'add'
+        ? 'Tap empty space to add a hole' : 'Tap a hole to view delay · Drag to pan';
+    });
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`view-${btn.dataset.tab}`).classList.add('active');
+        if (btn.dataset.tab === 'sim') resizeCanvas();
+      });
+    });
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      generateGrid();
+      document.querySelector('.tab[data-tab="sim"]').click();
+    });
+    document.getElementById('btnApplyDelays').addEventListener('click', () => {
+      recalcDelays();
+      document.querySelector('.tab[data-tab="sim"]').click();
+    });
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const rows = [['Hole', 'Surface_ms', 'Bottom_ms']];
+      state.holes.forEach(h => rows.push([h.id, h.surfaceMs, h.bottomMs]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'blastsim-delays-cp-mines.csv';
+      a.click();
+    });
+
+    // --- Init ---
+    new ResizeObserver(resizeCanvas).observe(canvasWrap);
+    generateGrid();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
