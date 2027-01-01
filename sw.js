@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blastgrid-v2';
+const CACHE_NAME = 'blastgrid-v3';
 const ASSETS = [
   './',
   './index.html',
