@@ -1,0 +1,10 @@
+{
+  "name": "BlastSim Pro",
+  "short_name": "BlastSim",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": []
+}
