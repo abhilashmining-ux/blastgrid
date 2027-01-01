@@ -3,390 +3,226 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>BlastGrid Pro — CP Mines</title>
-  <meta name="theme-color" content="#0f172a">
+  <title>BlastSim Pro — CP Mines</title>
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
+      --panel: #111827;
       --card: #1e293b;
       --border: #334155;
-      --text: #f8fafc;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
+      --blue: #2563eb;
       --amber: #f59e0b;
-      --green: #22c55e;
+      --orange: #ea580c;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
       --red: #ef4444;
+      --green: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 12px;
-      padding-bottom: 40px;
-    }
-    header {
+      height: 100dvh;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* Top Bar */
+    .topbar {
+      display: flex;
       align-items: center;
-      padding: 8px 4px 12px;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      gap: 6px;
     }
-    header h1 { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
-    header span { font-size: 0.78rem; color: var(--muted); }
-    .card {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #0b1120;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+    .top-actions { display: flex; gap: 6px; }
+    .btn-sm {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
-    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    button {
-      flex: 1;
-      min-width: 90px;
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 10px;
-      font-weight: 700;
-      font-size: 0.85rem;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
     }
-    button.secondary { background: #334155; color: var(--text); }
-    button.amber { background: var(--amber); color: #0f172a; }
-    button.danger { background: var(--red); color: #fff; }
-    .canvas-wrap {
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-      touch-action: manipulation;
+    .btn-sm.active { background: var(--amber); color: #0b1120; border-color: var(--amber); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
     }
-    canvas { display: block; width: 100%; height: 320px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-    .stat-box {
-      background: var(--bg);
+    .tab {
+      background: var(--card);
+      color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .stat-val { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
-    .stat-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
-    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 8px; text-align: center; }
-  </style>
-</head>
-<body>
-  <header>
-    <div>
-      <h1>BlastGrid Pro</h1>
-      <span>CP Mines • Pattern & Firing Sequence</span>
-    </div>
-    <span id="siteBadge" style="background:#334155;padding:4px 8px;border-radius:6px;color:#fff;">CP Mines</span>
-  </header>
-
-  <div class="card">
-    <div class="grid-3">
-      <div>
-        <label>Rows</label>
-        <input type="number" id="rows" value="4" min="1" max="12">
-      </div>
-      <div>
-        <label>Holes / Row</label>
-        <input type="number" id="cols" value="8" min="1" max="20">
-      </div>
-      <div>
-        <label>Density (t/m³)</label>
-        <input type="number" id="density" value="2.65" step="0.05">
-      </div>
-    </div>
-    <div class="grid-3" style="margin-top:8px;">
-      <div>
-        <label>Burden (m)</label>
-        <input type="number" id="burden" value="3.0" step="0.1">
-      </div>
-      <div>
-        <label>Spacing (m)</label>
-        <input type="number" id="spacing" value="3.5" step="0.1">
-      </div>
-      <div>
-        <label>Depth (m)</label>
-        <input type="number" id="depth" value="9.0" step="0.5">
-      </div>
-    </div>
-    <div class="grid-2" style="margin-top:8px;">
-      <div>
-        <label>Hole-to-Hole TLD (ms)</label>
-        <input type="number" id="tldHole" value="25" step="1">
-      </div>
-      <div>
-        <label>Row-to-Row TLD (ms)</label>
-        <input type="number" id="tldRow" value="42" step="1">
-      </div>
-    </div>
-    <div class="btn-row">
-      <button onclick="generateGrid()">Generate Grid</button>
-      <button class="amber" onclick="simulateBlast()">Fire Simulation</button>
-      <button class="secondary" onclick="toggleMode()" id="modeBtn">Tap: Relieving</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="canvas-wrap">
-      <canvas id="gridCanvas"></canvas>
-    </div>
-    <div class="hint">Tap any hole to mark it as a <b>Relieving Hole</b> (excluded from tonnage).</div>
-  </div>
-
-  <div class="card">
-    <div class="stats">
-      <div class="stat-box">
-        <div class="stat-val" id="prodHoles">32</div>
-        <div class="stat-lbl">Production Holes</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="relHoles" style="color:var(--amber);">0</div>
-        <div class="stat-lbl">Relieving (Ref)</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="tonnage">0 t</div>
-        <div class="stat-lbl">Est. Tonnage</div>
-      </div>
-    </div>
-    <div class="stats" style="margin-top:8px;">
-      <div class="stat-box">
-        <div class="stat-val" id="totalMeters">0 m</div>
-        <div class="stat-lbl">Total Drilling</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="maxDelay">0 ms</div>
-        <div class="stat-lbl">Max Delay</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="patternArea">0 m²</div>
-        <div class="stat-lbl">Blast Area</div>
-      </div>
-    </div>
-    <div class="btn-row">
-      <button class="secondary" onclick="exportCSV()">Export CSV</button>
-      <button class="danger" onclick="resetFired()">Reset Colors</button>
-    </div>
-  </div>
-
-  <script>
-    const canvas = document.getElementById('gridCanvas');
-    const ctx = canvas.getContext('2d');
-    let holes = [];
-    let animTimers = [];
-    let tapMode = 'relieving';
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
-      drawGrid();
+    .tab.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
     }
 
-    function generateGrid() {
-      clearSimulation();
-      const rows = Math.max(1, parseInt(document.getElementById('rows').value) || 4);
-      const cols = Math.max(1, parseInt(document.getElementById('cols').value) || 8);
-      const tldHole = parseInt(document.getElementById('tldHole').value) || 25;
-      const tldRow = parseInt(document.getElementById('tldRow').value) || 42;
+    /* Views */
+    .view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    .view.active { display: flex; }
 
-      holes = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          holes.push({
-            id: `R${r + 1}-H${c + 1}`,
-            r,
-            c,
-            delay: (r * tldRow) + (c * tldHole),
-            relieving: false,
-            fired: false,
-            x: 0,
-            y: 0
-          });
-        }
-      }
-      updateStats();
-      drawGrid();
+    /* Simulator Controls */
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-weight: 700;
+    }
+    .pill b { color: var(--amber); }
+    .zoom-ctrl { display: flex; align-items: center; gap: 4px; }
+    .zoom-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    function drawGrid() {
-      const w = canvas.getBoundingClientRect().width;
-      const h = canvas.getBoundingClientRect().height;
-      ctx.clearRect(0, 0, w, h);
+    /* Stock Strip */
+    .stock-strip {
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .stock-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-      if (!holes.length) return;
-      const rows = Math.max(...holes.map(p => p.r)) + 1;
-      const cols = Math.max(...holes.map(p => p.c)) + 1;
-      const padX = 28;
-      const padY = 28;
-      const stepX = cols > 1 ? (w - padX * 2) / (cols - 1) : 0;
-      const stepY = rows > 1 ? (h - padY * 2) / (rows - 1) : 0;
-
-      // Draw row tie lines
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.5;
-      for (let r = 0; r < rows; r++) {
-        const rowHoles = holes.filter(p => p.r === r);
-        ctx.beginPath();
-        rowHoles.forEach((p, idx) => {
-          const px = cols > 1 ? padX + p.c * stepX : w / 2;
-          const py = rows > 1 ? padY + p.r * stepY : h / 2;
-          p.x = px;
-          p.y = py;
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-      }
-
-      // Draw holes
-      holes.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.fired ? 13 : 10, 0, Math.PI * 2);
-        if (p.fired) {
-          ctx.fillStyle = '#ef4444';
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 2.5;
-        } else if (p.relieving) {
-          ctx.fillStyle = '#f59e0b';
-          ctx.strokeStyle = '#fef3c7';
-          ctx.lineWidth = 1.5;
-        } else {
-          ctx.fillStyle = '#38bdf8';
-          ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 1.5;
-        }
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '10px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.relieving ? 'REF' : `${p.delay}ms`, p.x, p.y + 22);
-      });
+    /* Canvas */
+    .canvas-area {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at center, #111c33 0%, #070b14 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .play-fab {
+      position: absolute;
+      bottom: 42px;
+      right: 12px;
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+    .reset-fab {
+      position: absolute;
+      bottom: 42px;
+      left: 12px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
-    function updateStats() {
-      const burden = parseFloat(document.getElementById('burden').value) || 0;
-      const spacing = parseFloat(document.getElementById('spacing').value) || 0;
-      const depth = parseFloat(document.getElementById('depth').value) || 0;
-      const density = parseFloat(document.getElementById('density').value) || 2.65;
-
-      const prod = holes.filter(h => !h.relieving);
-      const rel = holes.filter(h => h.relieving);
-      const area = prod.length * burden * spacing;
-      const tonnage = area * depth * density;
-      const totalMeters = holes.length * depth;
-      const maxDelay = prod.length ? Math.max(...prod.map(h => h.delay)) : 0;
-
-      document.getElementById('prodHoles').textContent = prod.length;
-      document.getElementById('relHoles').textContent = rel.length;
-      document.getElementById('tonnage').textContent = `${Math.round(tonnage).toLocaleString()} t`;
-      document.getElementById('totalMeters').textContent = `${totalMeters.toFixed(1)} m`;
-      document.getElementById('maxDelay').textContent = `${maxDelay} ms`;
-      document.getElementById('patternArea').textContent = `${area.toFixed(1)} m²`;
+    /* Form & Tables */
+    .scroll-body { flex: 1; overflow-y: auto; padding: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
-
-    canvas.addEventListener('click', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      for (const p of holes) {
-        const dist = Math.hypot(x - p.x, y - p.y);
-        if (dist <= 18) {
-          p.relieving = !p.relieving;
-          updateStats();
-          drawGrid();
-          break;
-        }
-      }
-    });
-
-    function clearSimulation() {
-      animTimers.forEach(t => clearTimeout(t));
-      animTimers = [];
-    }
-
-    function resetFired() {
-      clearSimulation();
-      holes.forEach(h => h.fired = false);
-      drawGrid();
-    }
-
-    function simulateBlast() {
-      resetFired();
-      holes.forEach(h => {
-        if (h.relieving) return;
-        const timer = setTimeout(() => {
-          h.fired = true;
-          drawGrid();
-        }, Math.min(h.delay * 3, 6000));
-        animTimers.push(timer);
-      });
-    }
-
-    function toggleMode() {
-      tapMode = tapMode === 'relieving' ? 'relieving' : 'relieving';
-      document.getElementById('modeBtn').textContent = 'Tap: Relieving';
-    }
-
-    function exportCSV() {
-      const rows = [['HoleID', 'Row', 'Col', 'Delay_ms', 'Type']];
-      holes.forEach(h => {
-        rows.push([h.id, h.r + 1, h.c + 1, h.delay, h.relieving ? 'Relieving (Ref)' : 'Production']);
-      });
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'cp-mines-blastgrid.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    ['burden', 'spacing', 'depth', 'density'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateStats);
-    });
-
-    window.addEventListener('resize', resizeCanvas);
-    generateGrid();
-    resizeCanvas();
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
+    .card h3 { font-size: 0.88rem; margin-bottom: 10px; color: var(--amber); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    input
