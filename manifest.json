@@ -1,24 +1,26 @@
 {
   "name": "BlastSim Pro",
   "short_name": "BlastSim",
+  "description": "Opencast blasting pattern and firing sequence simulator for CP Mines.",
+  "id": "/blastgrid/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0b1120",
-  "theme_color": "#0f172a",
+  "theme_color": "#0b1120",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
